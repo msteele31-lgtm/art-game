@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Art Room Drawing App</title>
+    <style>
+        /* CSS Styles */
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #art-canvas {
+            border: 2px solid #000;
+            cursor: crosshair;
+            background-color: white;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Control Panel for selecting color and brush size -->
+    <div class="controls">
+        <label for="color-picker">Pick Color:</label>
+        <input type="color" id="color-picker" value="#000000">
+        
+        <label for="brush-size">Brush Size:</label>
+        <input type="range" id="brush-size" min="5" max="50" value="10">
+        
+        <button id="clear-canvas">Clear Canvas</button>
+    </div>
+
+    <!-- Canvas where users can draw -->
+    <div class="canvas-container">
+        <canvas id="art-canvas"></canvas>
+    </div>
+
+    <script>
+        // JavaScript Code
+        const canvas = document.getElementById('art-canvas');
+        const ctx = canvas.getContext('2d');
+        const colorPicker = document.getElementById('color-picker');
+        const brushSize = document.getElementById('brush-size');
+        const clearCanvasButton = document.getElementById('clear-canvas');
+
+        // Set canvas size
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Set initial brush settings
+        let drawing = false;
+        let currentColor = colorPicker.value;
+        let currentBrushSize = brushSize.value;
+
+        // Function to start drawing
+        function startDrawing(e) {
+            drawing = true;
+            draw(e);
+        }
+
+        // Function to stop drawing
+        function stopDrawing() {
+            drawing = false;
+            ctx.beginPath();
+        }
+
+        // Function to draw on the canvas
+        function draw(e) {
+            if (!drawing) return;
+
+            ctx.lineWidth = currentBrushSize;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = currentColor;
+
+            ctx.lineTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+        }
+
+        // Update the brush color when the color picker is used
+        colorPicker.addEventListener('input', (e) => {
+            currentColor = e.target.value;
+        });
+
+        // Update the brush size when the slider is used
+        brushSize.addEventListener('input', (e) => {
+            currentBrushSize = e.target.value;
+        });
+
+        // Add event listeners for mouse events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Clear the canvas when the button is clicked
+        clearCanvasButton.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+    </script>
+</body>
+</html>
